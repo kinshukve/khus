@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>open when — a box of letters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<style>/* ============================================
+   TOKENS
+   ============================================ */
+:root{
+  --cream:        #FFF8F0;
+  --paper-edge:   #F2E8DA;
+  --peach:        #F4D9C6;
+  --peach-dark:   #E8C0A4;
+  --rose:         #E8B4BC;
+  --rose-dark:    #D99AA4;
+  --ink-soft:     #8B7E9B;
+  --plum:         #4A4458;
+  --plum-deep:    #332E40;
+  --gold:         #D4A574;
+  --gold-dark:    #B8854F;
+  --shadow:       rgba(74,68,88,0.18);
+
+  --font-hand:    'Caveat', cursive;
+  --font-body:    'Fraunces', serif;
+  --font-meta:    'Inter', sans-serif;
+}
+
+*{ box-sizing: border-box; }
+html, body{ margin:0; padding:0; }
+
+body{
+  background: var(--cream);
+  color: var(--plum-deep);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* subtle paper grain via layered radial noise */
+.grain{
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(212,165,116,0.04) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(139,126,155,0.04) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(232,180,188,0.03) 0%, transparent 60%);
+}
+
+@media (prefers-reduced-motion: no-preference){
+  .grain{ animation: none; }
+}
+
+/* ============================================
+   LAYOUT — the desk
+   ============================================ */
+.desk{
+  position: relative;
+  z-index: 2;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 5rem 1.5rem 6rem;
+}
+
+.intro{
+  text-align: center;
+  max-width: 560px;
+  margin: 0 auto 4rem;
+}
+
+.eyebrow{
+  font-family: var(--font-meta);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0 0 0.9rem;
+}
+
+.title{
+  font-family: var(--font-hand);
+  font-size: clamp(2.6rem, 6vw, 4.2rem);
+  font-weight: 700;
+  color: var(--plum);
+  margin: 0 0 1rem;
+  line-height: 1.05;
+  transform: rotate(-1deg);
+}
+
+.sub{
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--plum);
+  opacity: 0.72;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* envelope grid — fanned, not rigid */
+.envelopes{
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 2.6rem 1.8rem;
+  list-style: none;
+  padding: 0;
+}
+
+@media (max-width: 860px){
+  .envelopes{ grid-template-columns: repeat(2, minmax(0,1fr)); gap: 2.2rem 1.2rem; }
+}
+@media (max-width: 540px){
+  .envelopes{ grid-template-columns: 1fr; max-width: 320px; margin: 0 auto; gap: 1.8rem; }
+}
+
+.footnote{
+  text-align: center;
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
+  color: var(--ink-soft);
+  margin: 4.5rem 0 0;
+}
+
+/* ============================================
+   ENVELOPE CARD (small, on the desk)
+   ============================================ */
+.env-card{
+  position: relative;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  width: 100%;
+  aspect-ratio: 4 / 2.85;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.35s cubic-bezier(.2,.8,.2,1), filter 0.35s ease;
+  filter: drop-shadow(0 10px 18px var(--shadow));
+}
+
+.env-card:hover,
+.env-card:focus-visible{
+  transform: rotate(0deg) translateY(-6px) scale(1.035);
+  filter: drop-shadow(0 18px 26px var(--shadow));
+}
+
+.env-card:focus-visible{
+  outline: 2px solid var(--plum);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.env-card:active{ transform: rotate(0deg) translateY(-2px) scale(1.01); }
+
+.env-shape{
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.env-back{
+  position: absolute;
+  inset: 0;
+  background: var(--env-color, var(--peach));
+  border-radius: 3px;
+}
+
+/* triangular flap drawn with clipped pseudo via inline element */
+.env-flap{
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 58%;
+  background: var(--env-color-dark, var(--peach-dark));
+  clip-path: polygon(0 0, 100% 0, 50% 75%);
+  border-radius: 3px 3px 0 0;
+}
+
+.env-seal{
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: inset 0 -3px 4px rgba(0,0,0,0.15), 0 2px 4px rgba(0,0,0,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.env-label{
+  position: absolute;
+  bottom: 12%;
+  left: 0; right: 0;
+  text-align: center;
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+  color: var(--plum-deep);
+  padding: 0 12%;
+  line-height: 1.15;
+}
+
+/* per-card palette variety, set via inline style custom props from JS,
+   these classes are fallback */
+.env-card.c0{ --env-color:#F4D9C6; --env-color-dark:#E0AE82; }
+.env-card.c1{ --env-color:#E8B4BC; --env-color-dark:#D38A95; }
+.env-card.c2{ --env-color:#DCD2E8; --env-color-dark:#B6A4CC; }
+.env-card.c3{ --env-color:#F6E2A6; --env-color-dark:#E2C16A; }
+.env-card.c4{ --env-color:#C9E0D6; --env-color-dark:#9FC9B6; }
+
+/* ============================================
+   OVERLAY + BIG LETTER SCENE
+   ============================================ */
+.overlay{
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.overlay.is-open{
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.overlay-bg{
+  position: absolute;
+  inset: 0;
+  background: rgba(51,46,64,0.0);
+  backdrop-filter: blur(0px);
+  transition: background 0.45s ease, backdrop-filter 0.45s ease;
+}
+
+.overlay.is-open .overlay-bg{
+  background: rgba(51,46,64,0.55);
+  backdrop-filter: blur(3px);
+}
+
+.letter-scene{
+  position: relative;
+  width: min(560px, 90vw);
+  height: min(640px, 84vh);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* the big envelope, shown briefly while opening, then hidden behind letter */
+.envelope-big{
+  position: absolute;
+  width: min(440px, 86vw);
+  height: min(300px, 40vh);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%) scale(0.6);
+  opacity: 0;
+  z-index: 2;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.overlay.is-open .envelope-big{
+  opacity: 1;
+  transform: translate(-50%,-50%) scale(1);
+}
+
+.overlay.is-closing .envelope-big{
+  opacity: 1;
+}
+
+.envelope-big .body-front{
+  position: absolute;
+  inset: 0;
+  background: var(--env-color, var(--peach));
+  border-radius: 6px;
+  box-shadow: 0 25px 50px rgba(51,46,64,0.35);
+}
+
+.envelope-big .flap{
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 58%;
+  background: var(--env-color-dark, var(--peach-dark));
+  clip-path: polygon(0 0, 100% 0, 50% 78%);
+  border-radius: 6px 6px 0 0;
+  transform-origin: top center;
+  transform: rotateX(0deg);
+  transition: transform 0.6s cubic-bezier(.6,0,.4,1), opacity 0.6s ease;
+  z-index: 3;
+}
+
+.overlay.is-open .envelope-big .flap{
+  transform: rotateX(165deg);
+  opacity: 0.94;
+}
+
+.envelope-big .seal{
+  position: absolute;
+  top: 36%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: inset 0 -4px 6px rgba(0,0,0,0.15), 0 3px 8px rgba(0,0,0,0.25);
+  z-index: 4;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.overlay.is-open .envelope-big .seal{
+  opacity: 0;
+  transform: translate(-50%,-50%) scale(0.4);
+}
+
+/* the letter itself — slides up out of the envelope */
+.letter{
+  position: relative;
+  z-index: 5;
+  width: min(480px, 88vw);
+  max-height: 82vh;
+  overflow-y: auto;
+  background: var(--cream);
+  background-image:
+    linear-gradient(var(--paper-edge) 1px, transparent 1px);
+  background-size: 100% 2.1rem;
+  border-radius: 4px;
+  box-shadow: 0 30px 60px rgba(51,46,64,0.4), 0 0 0 1px rgba(255,255,255,0.4) inset;
+  padding: 2.6rem 2.2rem 2.4rem;
+  opacity: 0;
+  transform: translateY(40px) scale(0.92);
+  transition: opacity 0.5s ease 0.25s, transform 0.5s cubic-bezier(.2,.8,.2,1) 0.25s;
+}
+
+.overlay.is-open .letter{
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.overlay.is-closing .letter{
+  opacity: 0;
+  transform: translateY(30px) scale(0.94);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.overlay.is-closing .envelope-big .flap{
+  transition: transform 0.5s cubic-bezier(.6,0,.4,1) 0.15s;
+  transform: rotateX(0deg);
+}
+
+.letter-inner{
+  position: relative;
+}
+
+.letter-label{
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin: 0 0 1.2rem;
+  border-bottom: 1px dashed var(--rose-dark);
+  padding-bottom: 0.8rem;
+}
+
+.letter-text{
+  font-family: var(--font-body);
+  font-size: 1.08rem;
+  line-height: 1.85;
+  color: var(--plum-deep);
+}
+
+.letter-text p{ margin: 0 0 1.1rem; }
+.letter-text p:last-child{ margin-bottom: 0; }
+
+.letter-sign{
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  color: var(--gold-dark);
+  text-align: right;
+  margin: 1.6rem 0 0;
+}
+
+.close-btn{
+  position: sticky;
+  top: 0;
+  float: right;
+  margin: -0.4rem -0.4rem 0.6rem 0;
+  background: var(--rose);
+  border: none;
+  color: var(--plum-deep);
+  font-family: var(--font-meta);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.55rem 0.95rem;
+  border-radius: 100px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(74,68,88,0.25);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.close-btn:hover{ background: var(--rose-dark); transform: translateY(-1px); }
+.close-btn:focus-visible{ outline: 2px solid var(--plum); outline-offset: 3px; }
+
+/* scrollbar styling for letter */
+.letter::-webkit-scrollbar{ width: 6px; }
+.letter::-webkit-scrollbar-thumb{ background: var(--rose); border-radius: 10px; }
+
+/* ============================================
+   MOTION PREFERENCES
+   ============================================ */
+@media (prefers-reduced-motion: reduce){
+  .env-card, .envelope-big .flap, .letter, .overlay-bg, .envelope-big, .envelope-big .seal{
+    transition: opacity 0.2s linear !important;
+    transform: none !important;
+  }
+  .overlay.is-open .letter{ opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<main class="desk" id="desk">
+
+  <header class="intro">
+    <p class="eyebrow">a small box of letters, for you</p>
+    <h1 class="title">open whenever you need to</h1>
+    <p class="sub">pick the one that matches today. read it. tuck it back when you're ready — it'll be here next time too.</p>
+  </header>
+
+  <section class="envelopes" id="envelopes" aria-label="Letters — choose one to open">
+    <!-- envelope cards injected by JS -->
+  </section>
+
+  <p class="footnote">— made with love, for whenever you need it most</p>
+
+</main>
+
+<!-- Letter overlay -->
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="overlay-bg" id="overlayBg"></div>
+  <div class="letter-scene" id="letterScene">
+    <div class="envelope-big" id="envelopeBig">
+      <div class="flap" id="flap"></div>
+      <div class="body-front"></div>
+      <div class="seal" id="seal"></div>
+    </div>
+    <article class="letter" id="letter">
+      <button class="close-btn" id="closeBtn" aria-label="Tuck letter back into envelope">
+        <span>tuck back in</span>
+      </button>
+      <div class="letter-inner">
+        <p class="letter-label" id="letterLabel">open when you're sad</p>
+        <div class="letter-text" id="letterText"></div>
+        <p class="letter-sign">— always in your corner</p>
+      </div>
+    </article>
+  </div>
+</div>
+
+<script>// ============================================
+// CARD DATA — edit the text inside each "body" to make it yours
+// ============================================
+const cards = [
+  {
+    label: "open when you're sad",
+    seal: "♡",
+    colorClass: "c1",
+    body: `
+      <p>Hey. I don't know exactly what's going on, but I know you're carrying something heavy right now, and I wanted you to have these words for it.</p>
+      <p>It's okay to not be okay. You don't have to perform "fine" for anyone today, least of all me. Cry if you need to, go quiet if you need to, eat cereal for dinner if that's what gets you through.</p>
+      <p>You are not too much. You are not a burden. This feeling is a weather system passing through you, not the forecast for the rest of your life.</p>
+      <p>I'm not going anywhere. Whenever you're ready, come find me — or just sit with this letter a little longer. Either is fine.</p>
+    `
+  },
+  {
+    label: "open when you're stressed",
+    seal: "✺",
+    colorClass: "c3",
+    body: `
+      <p>Okay. Breathe with me for a second — in for four, hold for four, out for four. Again.</p>
+      <p>Whatever pile is in front of you right now, I promise it is smaller than it feels at 11pm with too many tabs open. You don't have to solve all of it tonight.</p>
+      <p>Pick the one true next step. Just one. Not the whole mountain — one foot, one stone.</p>
+      <p>You've gotten through every hard week you've ever had. This one is no different, and you've got me in your corner cheering embarrassingly loud.</p>
+    `
+  },
+  {
+    label: "open when you miss me",
+    seal: "✦",
+    colorClass: "c2",
+    body: `
+      <p>I miss you too. Probably right now, at this exact second, in some annoyingly inconvenient way — like mid-grocery-run or halfway through a meeting.</p>
+      <p>Distance is just the boring logistics part of a friendship that isn't actually going anywhere. The important part — you, me, this — is unaffected.</p>
+      <p>Go look at our favorite stupid photo. Replay the joke that still makes no sense to anyone else. Text me something completely unrelated to "I miss you," and I'll know exactly what it means.</p>
+      <p>See you soon. Always sooner than it feels.</p>
+    `
+  },
+  {
+    label: "open when you need motivation",
+    seal: "✹",
+    colorClass: "c4",
+    body: `
+      <p>Get up. I know, I know — but get up.</p>
+      <p>You have wanted this for a while now, and wanting it quietly from the couch isn't going to finish it for you. The version of you on the other side of this is going to be so glad you didn't quit on a random Tuesday.</p>
+      <p>You don't need to feel ready. Readiness is a myth people tell themselves to stay comfortable. You just need to start, badly if necessary, and let momentum do the rest.</p>
+      <p>I believe in you more than is probably reasonable. Go prove me right.</p>
+    `
+  },
+  {
+    label: "open when you feel like giving up",
+    seal: "❀",
+    colorClass: "c0",
+    body: `
+      <p>Stop. Don't decide anything big tonight.</p>
+      <p>Whatever this is — it is lying to you a little right now, the way exhaustion and pain always do. They make "forever" out of "right now."</p>
+      <p>You have made it through every single day you were sure you couldn't. Every one. That's not luck, that's you.</p>
+      <p>You don't have to want to keep going. You just have to let me want it for you, for tonight. Tomorrow, ask me again and I'll say the same thing: stay. I need you in this story.</p>
+      <p style="margin-top:1.4rem;">If it's worse than a bad day — if you're really not safe — please reach out to a crisis line or someone near you right now. You matter too much for me to pretend this letter is enough on its own.</p>
+    `
+  }
+];
+
+// ============================================
+// RENDER ENVELOPES ON THE DESK
+// ============================================
+const envelopesEl = document.getElementById('envelopes');
+const tilts = [-3, 2, -1.5, 3, -2.5, 1.5];
+
+cards.forEach((card, i) => {
+  const btn = document.createElement('button');
+  btn.className = `env-card ${card.colorClass}`;
+  btn.style.setProperty('--tilt', `${tilts[i % tilts.length]}deg`);
+  btn.setAttribute('aria-label', card.label);
+  btn.dataset.index = i;
+
+  btn.innerHTML = `
+    <span class="env-shape">
+      <span class="env-back"></span>
+      <span class="env-flap"></span>
+      <span class="env-seal">${card.seal}</span>
+      <span class="env-label">${card.label}</span>
+    </span>
+  `;
+
+  btn.addEventListener('click', () => openLetter(i));
+  envelopesEl.appendChild(btn);
+});
+
+// ============================================
+// OPEN / CLOSE LETTER OVERLAY
+// ============================================
+const overlay = document.getElementById('overlay');
+const overlayBg = document.getElementById('overlayBg');
+const envelopeBig = document.getElementById('envelopeBig');
+const letterLabel = document.getElementById('letterLabel');
+const letterText = document.getElementById('letterText');
+const closeBtn = document.getElementById('closeBtn');
+const letter = document.getElementById('letter');
+
+let lastFocused = null;
+
+function colorVars(colorClass){
+  const map = {
+    c0: ['#F4D9C6', '#E0AE82'],
+    c1: ['#E8B4BC', '#D38A95'],
+    c2: ['#DCD2E8', '#B6A4CC'],
+    c3: ['#F6E2A6', '#E2C16A'],
+    c4: ['#C9E0D6', '#9FC9B6'],
+  };
+  return map[colorClass] || map.c0;
+}
+
+function openLetter(index){
+  const card = cards[index];
+  const [light, dark] = colorVars(card.colorClass);
+
+  envelopeBig.style.setProperty('--env-color', light);
+  envelopeBig.style.setProperty('--env-color-dark', dark);
+  document.getElementById('seal').textContent = card.seal;
+  letterLabel.textContent = card.label;
+  letterText.innerHTML = card.body;
+  letter.scrollTop = 0;
+
+  lastFocused = document.activeElement;
+  overlay.classList.remove('is-closing');
+  overlay.classList.add('is-open');
+  overlay.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+
+  setTimeout(() => closeBtn.focus(), 500);
+}
+
+function closeLetter(){
+  overlay.classList.add('is-closing');
+  overlay.classList.remove('is-open');
+  overlay.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+
+  setTimeout(() => {
+    overlay.classList.remove('is-closing');
+    if (lastFocused) lastFocused.focus();
+  }, 550);
+}
+
+closeBtn.addEventListener('click', closeLetter);
+overlayBg.addEventListener('click', closeLetter);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && overlay.classList.contains('is-open')){
+    closeLetter();
+  }
+});
+</script>
+</body>
+</html>

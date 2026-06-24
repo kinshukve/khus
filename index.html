@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>open when — a box of letters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="grain"></div>
+
+<main class="desk" id="desk">
+
+  <header class="intro">
+    <p class="eyebrow">a small box of letters, for you</p>
+    <h1 class="title">open whenever you need to</h1>
+    <p class="sub">pick the one that matches today. read it. tuck it back when you're ready — it'll be here next time too.</p>
+  </header>
+
+  <section class="envelopes" id="envelopes" aria-label="Letters — choose one to open">
+    <!-- envelope cards injected by JS -->
+  </section>
+
+  <p class="footnote">— made with love, for whenever you need it most</p>
+
+</main>
+
+<!-- Letter overlay -->
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="overlay-bg" id="overlayBg"></div>
+  <div class="letter-scene" id="letterScene">
+    <div class="envelope-big" id="envelopeBig">
+      <div class="flap" id="flap"></div>
+      <div class="body-front"></div>
+      <div class="seal" id="seal"></div>
+    </div>
+    <article class="letter" id="letter">
+      <button class="close-btn" id="closeBtn" aria-label="Tuck letter back into envelope">
+        <span>tuck back in</span>
+      </button>
+      <div class="letter-inner">
+        <p class="letter-label" id="letterLabel">open when you're sad</p>
+        <div class="letter-text" id="letterText"></div>
+        <p class="letter-sign">— always in your corner</p>
+      </div>
+    </article>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
